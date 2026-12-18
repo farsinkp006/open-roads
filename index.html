@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Open Roads</title>
+<meta name="claude:search" content="Open Roads is a top-down 2D open-world driving game with an endless procedurally generated map of cities, suburbs, farms, forests, deserts, snowy peaks, lakes and rivers. Drive and drift with arcade physics, dodge AI traffic that obeys traffic lights, jump ramps, hit boost pads and speed traps, run street sprints and rush deliveries, and earn coins to unlock new cars. Features a day and night cycle with headlights, rain and snow weather, a minimap and a world map with GPS waypoints, similar to classic top-down sandbox racers.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Russo+One&family=Rubik:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<canvas id="game"></canvas>
+
+<div id="hud" class="hide">
+  <div id="topl">
+    <div id="coins" class="pill"><span class="coin" aria-hidden="true"></span><b id="coinN">0</b></div>
+    <div id="mission" class="card hide">
+      <div id="mTitle"></div>
+      <div id="mTime"></div>
+      <div id="mLine"></div>
+      <div class="mHint">X to abandon</div>
+    </div>
+  </div>
+  <div id="topr">
+    <canvas id="mini"></canvas>
+    <div id="place"><b id="district">Downtown</b><span><span id="clock">16:30</span> · <span id="wx">Clear</span></span></div>
+  </div>
+  <canvas id="speedo"></canvas>
+  <div id="toasts"></div>
+  <div id="combo" class="hide"></div>
+  <div id="count" class="hide"></div>
+  <button id="pauseBtn" aria-label="Pause">❚❚</button>
+  <div id="hint" class="hide">
+    <div><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> drive</div>
+    <div><kbd>Space</kbd> handbrake drift</div>
+    <div><kbd>Shift</kbd> nitro</div>
+    <div><kbd>M</kbd> map · <kbd>G</kbd> garage</div>
+    <div><kbd>R</kbd> reset · <kbd>H</kbd> horn · <kbd>C</kbd> camera</div>
+    <div><kbd>Esc</kbd> pause · <kbd>?</kbd> this help</div>
+  </div>
+  <div id="touch">
+    <div class="tgrp">
+      <button data-t="left" aria-label="Steer left">◀</button>
+      <button data-t="right" aria-label="Steer right">▶</button>
+    </div>
+    <div class="tgrp">
+      <button data-t="drift" class="sm" aria-label="Handbrake">DRIFT</button>
+      <button data-t="nitro" class="sm nos" aria-label="Nitro">NOS</button>
+      <button data-t="brake" aria-label="Brake">▼</button>
+      <button data-t="gas" class="gas" aria-label="Accelerate">▲</button>
+    </div>
+  </div>
+</div>
+
+<section id="title" class="screen">
+  <div class="tbox">
+    <h1>Open<br>Roads</h1>
+    <p class="lede">An endless top-down world to drive, drift and get lost in. Cities, farmland, deserts, snowy passes and lakes — generated as you go, forever.</p>
+    <button id="startBtn" class="big">Start driving</button>
+    <div class="tstat"><span>Coins <b id="tCoins">0</b></span><span>Car <b id="tCar">Comet GT</b></span></div>
+    <div class="keys">
+      <div><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd><span>Drive and steer</span></div>
+      <div><kbd>Space</kbd><span>Handbrake drift</span></div>
+      <div><kbd>Shift</kbd><span>Nitro boost</span></div>
+      <div><kbd>M</kbd><span>World map and waypoints</span></div>
+      <div><kbd>G</kbd><span>Garage: buy and paint cars</span></div>
+      <div><kbd>R</kbd><span>Reset car onto the road</span></div>
+    </div>
+    <p class="fine">Drive into gold rings for street sprints and blue rings for deliveries. Drift, jump and near-miss traffic for coins. Gamepad and touch work too. Progress is saved in this browser.</p>
+  </div>
+</section>
+
+<section id="pause" class="screen hide">
+  <div class="panel">
+    <h2>Paused</h2>
+    <div class="btns">
+      <button id="resumeBtn" class="big">Resume</button>
+      <button id="garageBtn">Garage</button>
+      <button id="mapBtn">World map</button>
+      <button id="resetBtn">Reset car</button>
+      <button id="sndBtn">Sound: on</button>
+    </div>
+    <h3>Records</h3>
+    <div id="records"></div>
+  </div>
+</section>
+
+<section id="garage" class="screen hide">
+  <div class="panel wide">
+    <div class="ghead"><h2>Garage</h2><div class="pill"><span class="coin" aria-hidden="true"></span><b id="gCoins">0</b></div><button data-close class="x" aria-label="Close garage">✕</button></div>
+    <div id="cars"></div>
+  </div>
+</section>
+
+<section id="mapScr" class="screen hide">
+  <canvas id="bigmap"></canvas>
+  <div class="mapbar">
+    <b>World map</b><span>Click a road to set a waypoint · drag to pan · scroll to zoom</span>
+    <button id="zout" aria-label="Zoom out">−</button><button id="zin" aria-label="Zoom in">+</button>
+    <button id="clearWp">Clear waypoint</button>
+    <button data-close class="x" aria-label="Close map">✕</button>
+  </div>
+</section>
+
+<div id="fade"></div>
+
+<script src="js/util.js"></script>
+<script src="js/sprites.js"></script>
+<script src="js/world.js"></script>
+<script src="js/render.js"></script>
+<script src="js/fx.js"></script>
+<script src="js/car.js"></script>
+<script src="js/traffic.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/missions.js"></script>
+<script src="js/hud.js"></script>
+<script src="js/input.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
